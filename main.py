@@ -2,17 +2,17 @@
 import cadquery as cq
 from ocp_vscode import show
 
-nozzle = 0.4        # Nozzle size in mm
-gap = 0.4           # Gap size in mm
-wall = nozzle * 6   # Wall thickness in mm
-slot_height = 12.5  # slot height in mm
-slot_width = 76.0 + gap # Slot width in mm
-base_height = 7.0 + gap # Base height in mm
-base_width = 103 + gap  # Base width in mm
-base_length = 90.0      # Base length in mm
-tab_width = 2           # Tab width in mm
+nozzle = 0.4              # Nozzle size in mm
+gap = 0.4                 # Gap size in mm
+wall = nozzle * 6         # Wall thickness in mm
+slot_height = 12.5        # slot height in mm
+slot_width = 76.0 + gap   # Slot width in mm
+base_height = 7.0 + gap   # Base height in mm
+base_width = 103 + gap    # Base width in mm
+base_length = 90.0        # Base length in mm
+tab_width = 2             # Tab width in mm
 
-def draw_profile():
+def draw_tray():
     # X coordinates
     slot_btm = 0
     base_btm = slot_btm + slot_height
@@ -32,8 +32,28 @@ def draw_profile():
     slot_rgt = left_ext + slot_width
     slot_lft = slot_rgt - wall
 
-    points = [
-        # Left wall
+    wall_profile = [
+        # Left side
+        (left_ext, slot_btm),
+        (left_ext, tab_top),
+
+        # Right side
+        (right_ext, tab_top),
+        (right_ext, base_btm),
+
+        # Right leg
+        (slot_rgt, base_btm),
+        (slot_rgt, slot_btm),
+        (slot_lft, slot_btm),
+        (slot_lft, base_btm),
+
+        # Left leg
+        (left_int, base_btm),
+        (left_int, slot_btm),
+    ]
+
+    tray_profile = [
+        # Left side
         (left_ext, slot_btm),
         (left_ext, tab_top),
         (left_tab, tab_top),
@@ -58,26 +78,32 @@ def draw_profile():
         (right_ext, tab_top),
         (right_ext, base_btm),
 
-        # Right slot
+        # Right leg
         (slot_rgt, base_btm),
         (slot_rgt, slot_btm),
         (slot_lft, slot_btm),
         (slot_lft, base_btm),
 
-        # Left slot
+        # Left leg
         (left_int, base_btm),
         (left_int, slot_btm),
     ]
 
-    p = (
+    tray = (
         cq.Workplane("XY")
-        .polyline(points)
+        .polyline(wall_profile)
         .close()
+        .extrude(wall)
+        .faces(">Z")
+        .workplane()
+        .polyline(tray_profile)
+        .close()
+        .extrude(base_length)
     )
-    return p
+    return tray
 
-def cut_vents(case, x_count, x_off, x_width):
-    z_count = 10
+def cut_vents(tray, x_count, x_off, x_width):
+    z_count = 11
 
     vent_size = wall * 2
     xz_inc = vent_size + wall
@@ -95,16 +121,15 @@ def cut_vents(case, x_count, x_off, x_width):
             next_vent = vent.translate((x_off + (x * xz_inc), y_off, z_off + (z * xz_inc)))
             grid = grid.union(next_vent) if (x > 0 or z > 0) else next_vent
 
-    return case.cut(grid)
+    return tray.cut(grid)
 
 
 def main():
-    profile = draw_profile()
-    case = profile.extrude(base_length)
-    case = cut_vents(case, 9, 0, slot_width)
-    case = cut_vents(case, 3, slot_width, 2 * wall + base_width - slot_width)
-    case.export("jetson_case.stl", tolerance=0.01)
-    show(case)
+    tray = draw_tray()
+    tray = cut_vents(tray, 9, wall, slot_width - wall)
+    tray = cut_vents(tray, 3, slot_width, base_width - slot_width + wall)
+    tray.export("jetson_case.stl", tolerance=0.01)
+    show(tray)
 
 
 if __name__ == "__main__":
