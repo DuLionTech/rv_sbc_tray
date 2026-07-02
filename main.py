@@ -3,12 +3,11 @@ import cadquery as cq
 from ocp_vscode import show
 
 nozzle = 0.4              # Nozzle size in mm
-gap = 0.4                 # Gap size in mm
 wall = nozzle * 6         # Wall thickness in mm
 slot_height = 12.5        # slot height in mm
-slot_width = 76.0 + gap   # Slot width in mm
-base_height = 7.0 + gap   # Base height in mm
-base_width = 103 + gap    # Base width in mm
+slot_width = 76.5         # Slot width in mm
+base_height = 7.4         # Base height in mm
+base_width = 103.3        # Base width in mm
 base_length = 90.0        # Base length in mm
 tab_width = 2             # Tab width in mm
 
