@@ -112,8 +112,6 @@ def cut_vents(tray, x_count, x_off, x_width):
     z_off = (base_length - (z_count * xz_inc) - wall) / 2 + vent_size # >Z edge of first row
     y_off = slot_height + wall # >Y edge of vent
 
-    print (f"Vent size: {vent_size}, xz_inc: {xz_inc}, base_length: {base_length}, z_off: {z_off}")
-
     vent = cq.Workplane("XZ").rect(vent_size, vent_size).extrude(wall)
     grid = cq.Workplane("XZ")
     for z in range(z_count):
